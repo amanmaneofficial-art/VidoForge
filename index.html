@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>VidoForge</title>
+<meta name="claude:search" content="VidoForge is a browser video maker. Write or paste a story, split it into scenes, add your own images, set durations and transitions, pick background music and export a WebM video in portrait or landscape up to 1080p. Looks like a simple CapCut or Canva-style video editor.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f4f1;--card:#fff;--tx:#1d1b19;--mut:#6b645c;--ac:#e8590c;--ln:#e3ded8;--on:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121110;--card:#1c1a18;--tx:#f2eee9;--mut:#a09890;--ac:#ff7a2f;--ln:#302c28;--on:#1a0e05;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121110;--card:#1c1a18;--tx:#f2eee9;--mut:#a09890;--ac:#ff7a2f;--ln:#302c28;--on:#1a0e05;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:14px 14px 80px}
+h1{font-size:26px;margin:6px 0 0;letter-spacing:-.5px}h1 span{color:var(--ac)}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:0 0 10px}
+.sub{color:var(--mut);margin:2px 0 14px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:14px;margin-bottom:14px}
+textarea,input,select{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:9px 10px}
+textarea{resize:vertical}
+button,.btn{font:inherit;font-weight:600;border:1px solid var(--ln);background:var(--bg);color:var(--tx);border-radius:10px;padding:9px 13px;cursor:pointer;display:inline-block}
+button.p{background:var(--ac);color:var(--on);border-color:var(--ac)}
+button.on{border-color:var(--ac);color:var(--ac)}
+button:disabled{opacity:.5}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.row>label{display:flex;gap:6px;align-items:center;flex:1;min-width:120px;color:var(--mut);font-size:13px}
+.row>label input,.row>label select{width:auto;flex:1;min-width:0}
+.sp{flex:1}
+#stage{background:#000;border-radius:12px;overflow:hidden;display:flex;justify-content:center}
+canvas{width:100%;display:block;max-height:62vh;width:auto;max-width:100%;object-fit:contain}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--ac)}
+.mut{color:var(--mut);font-size:13px}
+.bar{height:6px;border-radius:3px;background:var(--ln);overflow:hidden;margin-top:10px;display:none}.bar i{display:block;height:100%;width:0;background:var(--ac)}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:9px 16px;border-radius:20px;font-weight:600;display:none;max-width:90vw;z-index:9;text-align:center}
+video{width:100%;border-radius:12px;margin-top:10px;max-height:60vh;background:#000}
+</style></head><body><main>
+<h1>🎬 Vido<span>Forge</span></h1>
+<p class="sub">Your story. Your creativity. Your video. Create, edit, preview and export, free in your browser.</p>
+
+<section class="card"><h2>1 · Story</h2>
+<input id="idea" placeholder="Idea (optional): a lighthouse keeper who finds a message in a bottle">
+<div class="row"><button id="aiS">✨ AI write story</button><span class="mut">or paste your own below</span></div>
+<textarea id="story" rows="5" style="margin-top:8px" placeholder="Write or paste your story or script…"></textarea>
+<div class="row"><button class="p" id="mk">Make scenes</button><button id="mkAI">✨ Make scenes with AI</button></div>
+<p class="mut" style="margin:8px 0 0">AI writes the story and plans the scenes. Scenes are animated with generated visuals or your own images (a browser page can’t render AI footage).</p></section>
+
+<section class="card"><h2>2 · Preview</h2>
+<div id="stage"><canvas id="cv"></canvas></div>
+<div class="row"><button class="p" id="pl">▶ Play</button><input type="range" id="sl" min="0" max="1" step="0.01" value="0" style="flex:1"><span class="mut" id="tm">0:00 / 0:00</span></div>
+<div class="row"><button id="oL" class="on">▭ Landscape</button><button id="oP">▯ Portrait</button><span class="sp"></span><button id="r7" class="on">720p</button><button id="r10">1080p</button></div>
+<div class="row"><label>Music <select id="mu"><option value="off">Off</option><option value="calm">Calm</option><option value="epic">Epic</option><option value="happy">Happy</option></select></label>
+<label><input type="checkbox" id="vo" style="width:20px;height:20px;flex:none"> Voiceover (preview)</label></div>
+<p class="mut" style="margin:8px 0 0">Voiceover uses your device’s speech voice and plays in preview. Music is included in the exported file.</p></section>
+
+<section class="card"><h2>3 · Scenes</h2><div id="sc"></div>
+<button id="add" style="margin-top:8px">+ Add scene</button></section>
+
+<section class="card"><h2>4 · Export &amp; projects</h2>
+<button class="p" id="ex">⬇ Export video</button>
+<div class="bar" id="bar"><i id="pg"></i></div>
+<p class="mut" id="exn" style="margin:8px 0 0">Export records in real time, so keep this screen open until it finishes. Output is WebM where your browser supports it.</p>
+<div id="res"></div>
+<div class="row" style="margin-top:14px"><input id="pn" placeholder="Project name" style="flex:2"><button id="sv">Save</button></div>
+<div class="row"><select id="ps" style="flex:2"></select><button id="ld">Load</button><button id="dl">Delete</button></div></section>
+</main><div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const S={orient:'land',res:720,scenes:[]};
+const imgs=new Map();let uid=1;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const total=()=>S.scenes.reduce((a,s)=>a+s.dur,0);
+const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+function toast(m){const e=$('#toast');e.textContent=m;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3200)}
+function mk(text,dur=4,hue,img,trans){const s={id:uid++,text,dur:+dur||4,trans:trans||'fade',hue:hue??Math.floor(Math.random()*360),img:img||null};if(s.img)loadImg(s);return s}
+function loadImg(s){const im=new Image();im.onload=()=>render(cur);im.src=s.img;imgs.set(s.id,im)}
+/* ---------- drawing ---------- */
+function wrap(c,t,mw){const out=[];let l='';for(const w of t.split(/\s+/)){const x=l?l+' '+w:w;if(c.measureText(x).width>mw&&l){out.push(l);l=w}else l=x}if(l)out.push(l);return out}
+function paint(c,W,H,s,p){
+ const g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,`hsl(${s.hue},60%,30%)`);g.addColorStop(1,`hsl(${(s.hue+50)%360},65%,10%)`);c.fillStyle=g;c.fillRect(0,0,W,H);
+ const im=imgs.get(s.id),z=1+.08*p;
+ if(im&&im.complete&&im.naturalWidth){const r=Math.max(W/im.naturalWidth,H/im.naturalHeight)*z,w=im.naturalWidth*r,h=im.naturalHeight*r;c.drawImage(im,(W-w)/2,(H-h)/2,w,h)}
+ else for(let i=0;i<4;i++){c.fillStyle=`hsla(${s.hue+i*60},85%,62%,.16)`;c.beginPath();c.arc(W*(.2+.2*i)+Math.sin(p*3+i*2)*W*.06,H*(.25+.15*i)+Math.cos(p*2+i)*H*.04,Math.min(W,H)*(.22+.05*i)*z,0,7);c.fill()}
+ const fs=Math.round(Math.min(W,H)*.058);c.font=`600 ${fs}px system-ui,sans-serif`;c.textAlign='center';
+ const ln=wrap(c,s.text,W*.82),lh=fs*1.32,bh=ln.length*lh+fs,y=H-bh-H*.06;
+ c.fillStyle='rgba(0,0,0,.5)';c.beginPath();c.roundRect?c.roundRect(W*.04,y,W*.92,bh,fs*.4):c.rect(W*.04,y,W*.92,bh);c.fill();
+ c.fillStyle='#fff';ln.forEach((l,i)=>c.fillText(l,W/2,y+fs*.5+lh*(i+.85)));}
+function frame(c,W,H,t){const sc=S.scenes;if(!sc.length){c.fillStyle='#111';c.fillRect(0,0,W,H);c.fillStyle='#888';c.font=`${W/20}px system-ui`;c.textAlign='center';c.fillText('Add a scene to begin',W/2,H/2);return -1}
+ let a=0,i=0;for(;i<sc.length-1&&t>=a+sc[i].dur;i++)a+=sc[i].dur;
+ const s=sc[i],l=t-a,p=Math.min(1,l/s.dur),TR=.7;c.save();
+ if(i>0&&l<TR&&s.trans!=='none'){const q=l/TR;paint(c,W,H,sc[i-1],1);
+  if(s.trans==='fade')c.globalAlpha=q;
+  else if(s.trans==='slide')c.translate((1-q)*W,0);
+  else if(s.trans==='zoom'){c.globalAlpha=q;c.translate(W/2,H/2);const k=.6+.4*q;c.scale(k,k);c.translate(-W/2,-H/2)}
+  else if(s.trans==='wipe'){c.beginPath();c.rect(0,0,W*q,H);c.clip()}}
+ paint(c,W,H,s,p);c.restore();return i}
+/* ---------- preview ---------- */
+const cv=$('#cv'),cx=cv.getContext('2d');let cur=0,playing=false,t0=0,last=-1;
+function setCanvas(){const l=S.orient==='land';cv.width=l?640:360;cv.height=l?360:640;cv.style.aspectRatio=cv.width+'/'+cv.height;render(cur)}
+function render(t){const i=frame(cx,cv.width,cv.height,t);$('#sl').value=t;$('#tm').textContent=fmt(t)+' / '+fmt(total());return i}
+function loop(now){if(!playing)return;cur=(now-t0)/1000;if(cur>=total()){cur=total();render(cur);return stopPlay()}
+ const i=render(cur);if(i!==last){last=i;if($('#vo').checked&&window.speechSynthesis&&S.scenes[i]){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(S.scenes[i].text))}}
+ requestAnimationFrame(loop)}
+function startPlay(){if(!S.scenes.length)return toast('Add a scene first');if(cur>=total()-.05)cur=0;playing=true;last=-1;t0=performance.now()-cur*1000;$('#pl').textContent='⏸ Pause';startMusic();requestAnimationFrame(loop)}
+function stopPlay(){playing=false;$('#pl').textContent='▶ Play';stopMusic();window.speechSynthesis&&speechSynthesis.cancel()}
+$('#pl').onclick=()=>playing?stopPlay():startPlay();
+$('#sl').oninput=e=>{cur=+e.target.value;if(playing)t0=performance.now()-cur*1000;render(cur)};
+/* ---------- music ---------- */
+let AC,mg,dest,mt;
+const CH={calm:[[220,277,330],[196,247,294],[175,220,262],[196,247,294]],epic:[[110,165,220],[131,196,262],[98,147,196],[117,175,233]],happy:[[262,330,392],[294,370,440],[349,440,523],[392,494,587]]};
+function audio(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();mg=AC.createGain();mg.gain.value=.55;dest=AC.createMediaStreamDestination();mg.connect(AC.destination);mg.connect(dest)}if(AC.state==='suspended')AC.resume()}
+function startMusic(){stopMusic();const m=$('#mu').value;if(m==='off')return;audio();let k=0;const go=()=>{const n=AC.currentTime;CH[m][k++%4].forEach(f=>{const o=AC.createOscillator(),g=AC.createGain();o.type=m==='epic'?'sawtooth':'sine';o.frequency.value=f;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(m==='epic'?.05:.11,n+1);g.gain.linearRampToValueAtTime(0,n+3.9);o.connect(g);g.connect(mg);o.start(n);o.stop(n+4)})};go();mt=setInterval(go,3500)}
+function stopMusic(){clearInterval(mt)}
+/* ---------- scenes ---------- */
+function list(){$('#sc').innerHTML=S.scenes.map((s,i)=>`<div class="card" style="background:var(--bg)"><div class="row" style="margin:0 0 8px"><b>Scene ${i+1}</b><span class="sp"></span><button data-a="up" data-i="${i}">↑</button><button data-a="dn" data-i="${i}">↓</button><button data-a="del" data-i="${i}">✕</button></div><textarea rows="3" data-f="text" data-i="${i}">${esc(s.text)}</textarea><div class="row"><label>Seconds <input type="number" min="1" max="30" step="0.5" value="${s.dur}" data-f="dur" data-i="${i}"></label><label>Transition <select data-f="trans" data-i="${i}">${['fade','slide','zoom','wipe','none'].map(t=>`<option${t===s.trans?' selected':''}>${t}</option>`).join('')}</select></label></div><div class="row"><label class="btn" style="flex:none;color:var(--tx)">🖼 ${s.img?'Change':'Add'} image<input type="file" accept="image/*" hidden data-f="img" data-i="${i}"></label>${s.img?`<button data-a="rm" data-i="${i}">Remove image</button>`:''}</div></div>`).join('')||'<p class="mut">No scenes yet. Write a story above and tap “Make scenes”.</p>';
+ $('#sl').max=Math.max(total(),1);render(Math.min(cur,total()))}
+$('#sc').addEventListener('input',e=>{const t=e.target,s=S.scenes[t.dataset.i];if(!s||!t.dataset.f||t.dataset.f==='img')return;if(t.dataset.f==='dur'){s.dur=Math.max(1,+t.value||1);$('#sl').max=total()}else s[t.dataset.f]=t.value;render(cur)});
+$('#sc').addEventListener('change',e=>{const t=e.target;if(t.dataset.f!=='img'||!t.files[0])return;const s=S.scenes[t.dataset.i],r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);s.img=c.toDataURL('image/jpeg',.82);loadImg(s);list()};im.src=r.result};r.readAsDataURL(t.files[0])});
+$('#sc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,a=b.dataset.a,A=S.scenes;
+ if(a==='del')A.splice(i,1);else if(a==='up'&&i>0)[A[i-1],A[i]]=[A[i],A[i-1]];else if(a==='dn'&&i<A.length-1)[A[i+1],A[i]]=[A[i],A[i+1]];else if(a==='rm'){A[i].img=null;imgs.delete(A[i].id)}else return;list()});
+$('#add').onclick=()=>{S.scenes.push(mk('New scene text…'));list()};
+function split(txt){const s=(txt.match(/[^.!?\n]+[.!?]*/g)||[]).map(x=>x.trim()).filter(Boolean),out=[];for(let i=0;i<s.length;i+=2){const t=s.slice(i,i+2).join(' ');out.push(mk(t,Math.min(8,Math.max(3,Math.round(t.split(/\s+/).length/2.6)))))}return out}
+$('#mk').onclick=()=>{const t=$('#story').value.trim();if(!t)return toast('Write a story first');S.scenes=split(t);cur=0;list();toast(S.scenes.length+' scenes created')};
+async function ai(){const sm=await (window.claude&&claude.use?claude.use('sample'):null);if(!sm)toast('AI buttons only work inside Claude. You can still paste your own story.');return sm}
+$('#aiS').onclick=async()=>{const sm=await ai();if(!sm)return;const b=$('#aiS');b.disabled=true;b.textContent='Writing…';try{const r=await sm('Write a vivid short story of about 120 words for a narrated video. Idea: '+($('#idea').value||'surprise me')+'. Plain prose, no title, no markdown.');$('#story').value=r.text.trim()}catch(e){toast('AI couldn’t finish. Try again.')}b.disabled=false;b.textContent='✨ AI write story'};
+$('#mkAI').onclick=async()=>{const t=$('#story').value.trim();if(!t)return toast('Write a story first');const sm=await ai();if(!sm)return;const b=$('#mkAI');b.disabled=true;b.textContent='Planning…';
+ try{const r=await sm.json('Split this story into 4 to 8 video scenes. Return JSON only: {"scenes":[{"text":"short caption, max 25 words","dur":4,"hue":0-359 colour matching the mood}]}. Story: '+t);S.scenes=r.scenes.map(x=>mk(String(x.text),Math.min(10,Math.max(2,+x.dur||4)),+x.hue));cur=0;list();toast('AI planned '+S.scenes.length+' scenes')}catch(e){toast('AI failed, using simple split');S.scenes=split(t);list()}b.disabled=false;b.textContent='✨ Make scenes with AI'};
+/* ---------- settings ---------- */
+function tog(a,b,on){$(a).classList.toggle('on',on);$(b).classList.toggle('on',!on)}
+$('#oL').onclick=()=>{S.orient='land';tog('#oL','#oP',true);setCanvas()};$('#oP').onclick=()=>{S.orient='port';tog('#oL','#oP',false);setCanvas()};
+$('#r7').onclick=()=>{S.res=720;tog('#r7','#r10',true)};$('#r10').onclick=()=>{S.res=1080;tog('#r7','#r10',false)};
+$('#mu').onchange=()=>{if(playing)startMusic()};
+/* ---------- export ---------- */
+let dlApi=null;(async()=>{try{dlApi=await (window.claude&&claude.use?claude.use('downloads'):null)}catch(e){}})();
+$('#ex').onclick=async()=>{
+ if(!S.scenes.length)return toast('Add a scene first');if(!window.MediaRecorder)return toast('This browser can’t record video.');
+ stopPlay();const R=S.res,L=Math.round(R*16/9),[w,h]=S.orient==='land'?[L,R]:[R,L],c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),st=c.captureStream(30),T=total(),m=$('#mu').value;
+ if(m!=='off'){startMusic();dest.stream.getAudioTracks().forEach(t=>st.addTrack(t))}
+ const mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'].find(t=>MediaRecorder.isTypeSupported(t));if(!mime)return toast('No supported video format.');
+ const ch=[],rec=new MediaRecorder(st,{mimeType:mime,videoBitsPerSecond:R>=1080?9e6:5e6});rec.ondataavailable=e=>e.data.size&&ch.push(e.data);
+ $('#ex').disabled=true;$('#bar').style.display='block';$('#res').innerHTML='';rec.start(500);const b=performance.now();
+ await new Promise(r=>{const f=()=>{const t=(performance.now()-b)/1000;frame(x,w,h,Math.min(t,T-.001));$('#pg').style.width=Math.min(100,t/T*100)+'%';t<T?requestAnimationFrame(f):r()};f()});
+ await new Promise(r=>{rec.onstop=r;rec.stop()});stopMusic();$('#ex').disabled=false;$('#bar').style.display='none';
+ const blob=new Blob(ch,{type:mime.split(';')[0]}),ext=mime.includes('mp4')?'mp4':'webm',name=(($('#pn').value||'vidoforge').replace(/[^\w-]+/g,'_'))+'.'+ext;
+ $('#res').innerHTML=`<video controls playsinline src="${URL.createObjectURL(blob)}"></video><div class="row"><button class="p" id="sv2">⬇ Save ${w}×${h} ${ext}</button></div>`;
+ $('#sv2').onclick=async()=>{if(!dlApi){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();return toast('Saved')}try{await dlApi.save({filename:name,data:blob});toast('Saved')}catch(e){toast('Save was cancelled.')}};toast('Video ready')};
+/* ---------- projects ---------- */
+const K='vidoforge:projects';
+function getP(){try{return JSON.parse(localStorage.getItem(K)||'{}')}catch(e){return {}}}
+function fillP(){const p=getP();$('#ps').innerHTML=Object.keys(p).map(n=>`<option>${esc(n)}</option>`).join('')||'<option value="">No saved projects</option>'}
+$('#sv').onclick=()=>{const n=$('#pn').value.trim();if(!n)return toast('Name your project first');const p=getP();p[n]={orient:S.orient,mu:$('#mu').value,scenes:S.scenes.map(({text,dur,trans,hue,img})=>({text,dur,trans,hue,img}))};try{localStorage.setItem(K,JSON.stringify(p));fillP();$('#ps').value=n;toast('Project saved')}catch(e){toast('Storage is full. Remove images and try again.')}};
+$('#ld').onclick=()=>{const p=getP()[$('#ps').value];if(!p)return toast('Nothing to load');S.scenes=p.scenes.map(s=>mk(s.text,s.dur,s.hue,s.img,s.trans));$('#mu').value=p.mu||'off';$('#pn').value=$('#ps').value;(p.orient==='port'?$('#oP'):$('#oL')).click();cur=0;list();toast('Project loaded')};
+$('#dl').onclick=()=>{const p=getP();delete p[$('#ps').value];try{localStorage.setItem(K,JSON.stringify(p))}catch(e){}fillP()};
+/* ---------- start ---------- */
+fillP();setCanvas();
+S.scenes=split('The old lighthouse stood alone against the storm. Every night, Mara climbed its spiral stairs to light the lamp. One morning, a glass bottle washed ashore with a folded map inside. She smiled, packed her coat, and set sail toward the unknown.');
+list();
+</script></body></html>
