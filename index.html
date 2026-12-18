@@ -65,7 +65,7 @@ video{width:100%;border-radius:12px;margin-top:10px;max-height:60vh;background:#
 const $=s=>document.querySelector(s);
 const S={orient:'land',res:720,scenes:[]};
 const imgs=new Map();let uid=1;
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const total=()=>S.scenes.reduce((a,s)=>a+s.dur,0);
 const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 function toast(m){const e=$('#toast');e.textContent=m;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3200)}
@@ -81,7 +81,8 @@ function paint(c,W,H,s,p){
  const fs=Math.round(Math.min(W,H)*.058);c.font=`600 ${fs}px system-ui,sans-serif`;c.textAlign='center';
  const ln=wrap(c,s.text,W*.82),lh=fs*1.32,bh=ln.length*lh+fs,y=H-bh-H*.06;
  c.fillStyle='rgba(0,0,0,.5)';c.beginPath();c.roundRect?c.roundRect(W*.04,y,W*.92,bh,fs*.4):c.rect(W*.04,y,W*.92,bh);c.fill();
- c.fillStyle='#fff';ln.forEach((l,i)=>c.fillText(l,W/2,y+fs*.5+lh*(i+.85)));}
+ c.fillStyle='#fff';ln.forEach((l,i)=>c.fillText(l,W/2,y+fs*.5+lh*(i+.85)));
+}
 function frame(c,W,H,t){const sc=S.scenes;if(!sc.length){c.fillStyle='#111';c.fillRect(0,0,W,H);c.fillStyle='#888';c.font=`${W/20}px system-ui`;c.textAlign='center';c.fillText('Add a scene to begin',W/2,H/2);return -1}
  let a=0,i=0;for(;i<sc.length-1&&t>=a+sc[i].dur;i++)a+=sc[i].dur;
  const s=sc[i],l=t-a,p=Math.min(1,l/s.dur),TR=.7;c.save();
